@@ -1,0 +1,92 @@
+import express from "express";
+import helmet from "helmet";
+import morgan from "morgan";
+import cors from "cors";
+
+import { success as successResponse } from "./responses/apiResponse.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+
+import { globalErrorHandler } from "./errors/errorHandler.js";
+import { notFound } from "./errors/httpErrors.js";
+
+const app = express();
+
+app.disable("x-powered-by");
+
+app.use(
+    helmet({
+        crossOriginResourcePolicy: false,
+    })
+);
+
+app.use(cors());
+
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: true }));
+
+app.use(morgan("dev"));
+
+/**
+ * Home Route
+ */
+app.get("/", (req, res) => {
+    return successResponse(
+        res,
+        {
+            name: "Employee Monitoring System",
+            version: "1.0.0",
+            status: "running",
+        },
+        "Welcome to EMS API"
+    );
+});
+
+/**
+ * Health Check
+ */
+app.get("/health", (req, res) => {
+    return successResponse(
+        res,
+        {
+            uptime: process.uptime(),
+            timestamp: new Date().toISOString(),
+        },
+        "EMS Server Running"
+    );
+});
+
+/**
+ * API Information
+ */
+app.get("/api", (req, res) => {
+    return successResponse(
+        res,
+        {
+            version: "v1",
+            endpoints: {
+                auth: "/api/auth",
+                health: "/health",
+            },
+        },
+        "EMS API Information"
+    );
+});
+
+/**
+ * Routes
+ */
+app.use("/api/auth", authRoutes);
+
+/**
+ * 404 Handler
+ */
+app.use((req, res, next) => {
+    next(notFound(`Cannot ${req.method} ${req.originalUrl}`));
+});
+
+/**
+ * Global Error Handler
+ */
+app.use(globalErrorHandler);
+
+export default app;
