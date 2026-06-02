@@ -10,7 +10,7 @@ const employeeSchema = new Schema(
         role: { type: String, default: "employee" },
         active: { type: Boolean, default: true }
     },
-    { timestamps: true }
+    { timestamps: true, versionKey: false }
 );
 
 employeeSchema.methods.toJSON = function () {

@@ -1,22 +1,47 @@
 import { ZodError } from "zod";
 import { error as errorResponse } from "../responses/apiResponse.js";
+import { badRequest } from "../errors/httpErrors.js";
 
-const validateBody = (schema) => (req, res, next) => {
-    if (!req.body || Object.keys(req.body).length === 0) {
-        return errorResponse(res, "Request body is required", 400, null, "ERR_BAD_REQUEST");
-    }
+const formatZodIssues = (issues) => {
+    return issues.map((issue) => ({
+        field: issue.path.length ? issue.path.join(".") : "body",
+        message: issue.message,
+    }));
+};
 
-    try {
-        const parsed = schema.parse(req.body);
-        req.validatedBody = parsed;
-        return next();
-    } catch (err) {
-        if (err instanceof ZodError) {
-            const issues = err.errors.map(e => ({ path: e.path.join('.'), message: e.message }));
-            return errorResponse(res, "Validation failed", 400, issues, "ERR_VALIDATION");
+const validateBody = (schema) => {
+    return (req, res, next) => {
+        if (!req.body || Object.keys(req.body).length === 0) {
+            return errorResponse(
+                res,
+                "Request body is required",
+                400,
+                null,
+                "ERR_BAD_REQUEST"
+            );
         }
-        return next(err);
-    }
+
+        try {
+            const parsed = schema.parse(req.body);
+
+            // Store validated & sanitized data
+            req.validatedBody = parsed;
+
+            return next();
+        } catch (err) {
+            if (err instanceof ZodError) {
+                return errorResponse(
+                    res,
+                    "Validation failed",
+                    400,
+                    formatZodIssues(err.issues),
+                    "ERR_VALIDATION"
+                );
+            }
+
+            return next(err);
+        }
+    };
 };
 
 export default validateBody;
