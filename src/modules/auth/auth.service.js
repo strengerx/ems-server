@@ -1,8 +1,7 @@
-import jwt from "jsonwebtoken";
 import Employee from "../../models/employee.model.js";
 import AppError from "../../errors/AppError.js";
-import { env } from "../../config/env.js";
 import { hashPassword, comparePassword } from "../../utils/hash.js";
+import { signToken } from "../../tokens/jwt.js";
 
 const createAuthToken = (employee) => {
     const payload = {
@@ -11,9 +10,7 @@ const createAuthToken = (employee) => {
         role: employee.role
     };
 
-    return jwt.sign(payload, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN
-    });
+    return signToken({ payload, type: "access" });
 };
 
 export const registerEmployee = async ({ name, email, password }) => {
