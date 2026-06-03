@@ -2,9 +2,13 @@ import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import cors from "cors";
+import mongoose from "mongoose";
 
 import { success as successResponse } from "./responses/apiResponse.js";
+import { getHealthInfo } from "./utils/health.js";
 import authRoutes from "./modules/auth/auth.routes.js";
+import employeeRoutes from "./modules/employee/employee.routes.js";
+import departmentRoutes from "./modules/department/department.routes.js";
 
 import { globalErrorHandler } from "./errors/errorHandler.js";
 import { notFound } from "./errors/httpErrors.js";
@@ -45,14 +49,8 @@ app.get("/", (req, res) => {
  * Health Check
  */
 app.get("/health", (req, res) => {
-    return successResponse(
-        res,
-        {
-            uptime: process.uptime(),
-            timestamp: new Date().toISOString(),
-        },
-        "EMS Server Running"
-    );
+    const info = getHealthInfo();
+    return successResponse(res, info, "EMS Server Running");
 });
 
 /**
@@ -76,6 +74,8 @@ app.get("/api", (req, res) => {
  * Routes
  */
 app.use("/api/auth", authRoutes);
+app.use("/api/employees", employeeRoutes);
+app.use("/api/departments", departmentRoutes);
 
 /**
  * 404 Handler
