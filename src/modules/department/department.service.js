@@ -18,7 +18,7 @@ export const createDepartment = async ({ name, description, isactive = true }) =
 
 export const updateDepartment = async (id, updates) => {
     const department = await Department.findByIdAndUpdate(id, updates, {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
         lean: true
     });

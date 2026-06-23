@@ -36,7 +36,7 @@ export const updateEmployee = async (id, updates) => {
         updates.password = await hashPassword(updates.password);
     }
 
-    const employee = await Employee.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).lean();
+    const employee = await Employee.findByIdAndUpdate(id, updates, { returnDocument: "after", runValidators: true }).lean();
     if (!employee) {
         throw new AppError("Employee not found", 404, null, { code: "ERR_NOT_FOUND" });
     }

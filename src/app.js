@@ -10,6 +10,7 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import employeeRoutes from "./modules/employee/employee.routes.js";
 import departmentRoutes from "./modules/department/department.routes.js";
 import deviceRoutes from "./modules/device/device.routes.js";
+import activityRoutes from "./modules/activity/activity.routes.js";
 
 import { globalErrorHandler } from "./errors/errorHandler.js";
 import { notFound } from "./errors/httpErrors.js";
@@ -77,7 +78,8 @@ app.get("/api", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/departments", departmentRoutes);
-app.use("/api/v1/devices", deviceRoutes);
+app.use("/api/devices", deviceRoutes);
+app.use("/api/activities", activityRoutes);
 
 /**
  * 404 Handler

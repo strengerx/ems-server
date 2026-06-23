@@ -6,14 +6,14 @@ import pick from "../../utils/pick.js";
 export const register = catchAsync(async (req, res) => {
     const parsed = req.validatedBody;
     const { token, employee } = await registerEmployee(parsed);
-    const safeEmployee = pick(employee, ["_id", "name", "email", "createdAt"]);
+    const safeEmployee = pick(employee, ["_id", "name", "email", "role"]);
     return created(res, { token, employee: safeEmployee }, "Account created");
 });
 
 export const authenticate = catchAsync(async (req, res) => {
     const parsed = req.validatedBody;
     const { token, employee } = await loginEmployee(parsed);
-    const safeEmployee = pick(employee, ["_id", "name", "email", "createdAt"]);
+    const safeEmployee = pick(employee, ["_id", "name", "email", "role"]);
 
     return success(res, { token, employee: safeEmployee }, "Authenticated");
 });
