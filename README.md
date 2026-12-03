@@ -1,120 +1,26 @@
 # EMS Server
 
-A Node.js backend for employee management, device registration, and employee activity tracking. The service exposes structured REST APIs and supports real-time communication through Socket.IO.
+EMS Server is an Express and MongoDB backend for employee and department records, registered devices, and desktop activity. Its [companion agent](https://github.com/strengerx/ems-agent) registers a device, sends heartbeats, and uploads activity in batches.
 
-## What it demonstrates
+## Run locally
 
-- REST API design with Express 5
-- MongoDB data modeling with Mongoose
-- JWT-based authentication
-- Refresh-token/session rotation and logout
-- Employee CRUD operations
-- Device registration and heartbeat tracking
-- Employee activity ingestion, including bulk activity payloads
-- Request validation with Zod
-- Authentication rate limiting and brute-force protection
-- Security headers with Helmet
-- Consistent API response and error formats
-- Real-time communication with Socket.IO
+Start MongoDB and create a `.env` file in the repository root. Set `MONGODB_URI` to your local database URI, for example `mongodb://127.0.0.1:27017/ems`. Set `JWT_SECRET` to a private random value. Startup requires both variables. `PORT` defaults to 3000.
 
-## Architecture
-
-The codebase is organized around controllers, services, repositories, validation schemas, models, middleware, and shared response/error utilities. This separation keeps HTTP concerns away from business logic and persistence concerns.
-
-### Core domains
-
-**Authentication** handles registration, login, access/refresh tokens, session rotation, refresh-token invalidation, and logout.
-
-**Employees** provides validated CRUD operations while filtering sensitive fields from API responses.
-
-**Devices** tracks registered machines, their online/offline state, heartbeat information, and hardware/network metadata.
-
-**Activities** stores application/window activity with timestamps, duration, device/employee associations, and synchronization status. Bulk ingestion is supported for agent-style clients.
-
-## Security
-
-The authentication layer includes password hashing, JWT access and refresh tokens, session identifiers, refresh-token rotation, and session revocation. Authentication endpoints are protected with request validation and rate limiting, including a stricter limiter for repeated login attempts.
-
-> Production deployments should provide secrets through environment variables and use a distributed rate-limit/session strategy when running multiple server instances.
-
-## Tech Stack
-
-- Node.js
-- Express 5
-- MongoDB / Mongoose
-- JWT
-- Zod
-- Socket.IO
-- Helmet
-- bcrypt
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- MongoDB instance
-
-### Install
-
-```bash
-npm install
-```
-
-### Environment
-
-Create a `.env` file with the environment variables expected by the configuration files. Do not commit credentials or secrets.
-
-### Run
-
-```bash
-npm run dev
-```
-
-For a production-style start:
-
-```bash
+```sh
+npm ci
 npm start
 ```
 
-## API Design
+Open `http://localhost:3000/health` for the health response. Use `npm run dev` for automatic restarts during development.
 
-Responses follow a consistent envelope containing status, message, data, errors, and metadata. Validation is performed before controller logic, while controllers delegate business operations to services.
+## API walkthrough
 
-Example authentication endpoints include:
+| Workflow | Routes |
+| --- | --- |
+| Create an account and sign in | `POST /api/auth/register`, `POST /api/auth/login` |
+| Manage employees and departments | `/api/employees`, `/api/departments` |
+| Register a device and report its presence | `POST /api/devices/register`, `POST /api/devices/heartbeat` |
+| Record device activity | `POST /api/activities` or `POST /api/activities/bulk` |
+| Read activity for a device | `GET /api/activities/device/:deviceId` |
 
-- `POST /.../register`
-- `POST /.../authenticate`
-- `POST /.../refresh`
-- `POST /.../logout`
-
-Exact route prefixes depend on the server's route configuration.
-
-## Project Structure
-
-```text
-src/
-├── configs/       # Runtime configuration
-├── controllers/   # HTTP controllers
-├── errors/        # HTTP/domain error helpers
-├── middlewares/   # Auth, validation, rate limiting, etc.
-├── models/        # Mongoose models
-├── modules/       # Employee, device and activity modules
-├── repo/          # Persistence/repository layer
-├── responses/     # API response helpers
-├── services/      # Business logic
-├── tokens/        # JWT handling
-└── utils/         # Shared utilities
-```
-
-## Why this project
-
-EMS is designed as a backend system rather than a simple CRUD demo. It combines authentication, data modeling, validation, rate limiting, device lifecycle tracking, activity ingestion, and real-time capabilities in one service.
-
-## Status
-
-Active development. API contracts and implementation details may evolve as the system grows.
-
-## License
-
-ISC
+[The application entry point](src/app.js) lists the mounted modules. Each directory under [src/modules](src/modules) contains its route definitions and handlers. The current authentication router exposes registration and login. The server entry point starts an HTTP service after MongoDB connects.
