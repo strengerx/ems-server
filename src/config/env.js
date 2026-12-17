@@ -21,3 +21,7 @@ const validateEnv = () => {
 validateEnv();
 
 export default env;
+
+if (env.JWT_SECRET.length < 32 || env.JWT_SECRET.startsWith("replace-with-") || ["please-change-this-secret", "your-jwt-secret"].includes(env.JWT_SECRET)) {
+    throw new Error("JWT_SECRET must be a private random value of at least 32 characters");
+}

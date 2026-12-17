@@ -18,7 +18,7 @@ const handleCastError = (error) => {
     return new AppError(
         `Invalid value for "${error.path}"`,
         400,
-        [{ field: error.path, value: error.value }],
+        [{ field: error.path }],
         { code: "ERR_INVALID_PARAM", cause: error }
     );
 };
@@ -27,7 +27,6 @@ const handleValidationError = (error) => {
     const details = Object.values(error.errors ?? {}).map((validationError) => ({
         field: validationError.path,
         message: validationError.message,
-        value: validationError.value
     }));
 
     return new AppError(
@@ -40,12 +39,12 @@ const handleValidationError = (error) => {
 
 const handleDuplicateKeyError = (error) => {
     const duplicateFields = Object.entries(error.keyValue ?? {});
-    const [field, value] = duplicateFields[0] ?? ["field", null];
+    const [field] = duplicateFields[0] ?? ["field"];
 
     return new AppError(
         `Duplicate value for "${field}"`,
         409,
-        [{ field, value, message: `${field} already exists` }],
+        [{ field, message: `${field} already exists` }],
         { code: "ERR_DUPLICATE_KEY", cause: error }
     );
 };
@@ -136,10 +135,10 @@ export const globalErrorHandler = (error, req, res, next) => {
         logError("request_error", {
             requestId: req.id || null,
             method: req.method,
-            path: req.originalUrl,
+            path: req.path,
             statusCode: normalizedError.statusCode,
             code: normalizedError.code,
-            message: error.message,
+            message: normalizedError.message,
         });
     }
 
@@ -151,7 +150,7 @@ export const globalErrorHandler = (error, req, res, next) => {
         normalizedError.code,
         {
             method: req.method,
-            path: req.originalUrl,
+            path: req.path,
             requestId: req.id || null,
             // ...(isProduction ? {} : { stack: normalizedError.stack })
         }

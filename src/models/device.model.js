@@ -14,6 +14,10 @@ const deviceSchema = new mongoose.Schema(
             unique: true
         },
 
+        credentialHash: { type: String, select: false, unique: true, sparse: true },
+        monitoringConsent: { type: Boolean, default: false },
+        consentGrantedAt: { type: Date, default: null },
+
         hostname: {
             type: String,
             required: true,

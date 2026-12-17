@@ -5,7 +5,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 
 import { success as successResponse } from "./responses/apiResponse.js";
-import { getHealthInfo } from "./utils/health.js";
+import { requireAuth, requireRole } from "./middlewares/auth.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import employeeRoutes from "./modules/employee/employee.routes.js";
 import departmentRoutes from "./modules/department/department.routes.js";
@@ -27,10 +27,10 @@ app.use(
 
 app.use(cors());
 
-app.use(express.json({ limit: "10kb" }));
+app.use(express.json({ limit: "64kb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use(morgan("dev"));
+app.use(morgan(":method :status :response-time ms"));
 
 /**
  * Home Route
@@ -51,8 +51,8 @@ app.get("/", (req, res) => {
  * Health Check
  */
 app.get("/health", (req, res) => {
-    const info = getHealthInfo();
-    return successResponse(res, info, "EMS Server Running");
+    const ready = mongoose.connection.readyState === 1;
+    return successResponse(res, { ready }, ready ? "EMS server ready" : "EMS server not ready", ready ? 200 : 503);
 });
 
 /**
@@ -76,8 +76,8 @@ app.get("/api", (req, res) => {
  * Routes
  */
 app.use("/api/auth", authRoutes);
-app.use("/api/employees", employeeRoutes);
-app.use("/api/departments", departmentRoutes);
+app.use("/api/employees", requireAuth, requireRole("admin"), employeeRoutes);
+app.use("/api/departments", requireAuth, requireRole("admin"), departmentRoutes);
 app.use("/api/devices", deviceRoutes);
 app.use("/api/activities", activityRoutes);
 
