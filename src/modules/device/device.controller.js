@@ -5,6 +5,9 @@ import pick from "../../utils/pick.js";
 
 const pickFields = [
     "_id",
+    "deviceId",
+    "monitoringConsent",
+    "consentGrantedAt",
     "employeeId",
     "hostname",
     "username",
@@ -27,14 +30,14 @@ const pickFields = [
 
 export const register = catchAsync(async (req, res) => {
     const parsed = req.validatedBody;
-    const device = await service.registerDevice(parsed);
-    const safeDevice = pick(device, pickFields);
-    return created(res, safeDevice, "Device registered");
+    const { device, token } = await service.registerDevice(parsed);
+    res.setHeader("Cache-Control", "no-store");
+    return created(res, { device: pick(device, pickFields), token }, "Device enrolled; token is shown once");
 });
 
 export const heartbeat = catchAsync(async (req, res) => {
     const parsed = req.validatedBody;
-    const device = await service.heartbeatDevice(parsed);
+    const device = await service.heartbeatDevice(req.device, parsed);
     const safeDevice = pick(device, pickFields);
     return success(res, safeDevice, "Heartbeat received");
 });
@@ -66,4 +69,15 @@ export const remove = catchAsync(async (req, res) => {
     const { id } = req.params;
     await service.deleteDevice(id);
     return noContent(res);
+});
+
+export const self = catchAsync(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    return success(res, { deviceId: req.device.deviceId }, "Device authenticated");
+});
+
+export const rotateToken = catchAsync(async (req, res) => {
+    const { device, token } = await service.rotateDeviceToken(req.params.id);
+    res.setHeader("Cache-Control", "no-store");
+    return success(res, { device: pick(device, pickFields), token }, "Device token rotated; token is shown once");
 });

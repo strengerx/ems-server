@@ -33,7 +33,7 @@ export const registerEmployee = async ({ name, email, password }) => {
 };
 
 export const loginEmployee = async ({ email, password }) => {
-    const employee = await Employee.findOne({ email, active: true });
+    const employee = await Employee.findOne({ email: email.trim().toLowerCase(), active: true }).select("+password");
     if (!employee) {
         throw new AppError("Invalid credentials", 401, null, { code: "ERR_AUTH" });
     }

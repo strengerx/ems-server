@@ -14,7 +14,7 @@ const getTokenConfig = (type) => {
 
 export const signToken = ({ payload, type = "access" }) => {
     const config = getTokenConfig(type);
-    return jwt.sign(payload, config.secret, { expiresIn: config.expiresIn, });
+    return jwt.sign({ ...payload, tokenType: type }, config.secret, { algorithm: "HS256", issuer: "ems", audience: "ems-admin-api", expiresIn: config.expiresIn });
 };
 
 export const generateTokens = (user, sessionId = null) => {
@@ -34,5 +34,9 @@ export const generateTokens = (user, sessionId = null) => {
 
 export const verifyToken = ({ token, type = "access" }) => {
     const config = getTokenConfig(type);
-    return jwt.verify(token, config.secret);
+    const payload = jwt.verify(token, config.secret, {
+        algorithms: ["HS256"], issuer: "ems", audience: "ems-admin-api",
+    });
+    if (payload?.tokenType !== type || !payload.id || !Number.isFinite(payload.exp)) throw unauthorized();
+    return payload;
 }

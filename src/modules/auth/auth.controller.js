@@ -4,6 +4,7 @@ import { registerEmployee, loginEmployee } from "./auth.service.js";
 import pick from "../../utils/pick.js";
 
 export const register = catchAsync(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const parsed = req.validatedBody;
     const { token, employee } = await registerEmployee(parsed);
     const safeEmployee = pick(employee, ["_id", "name", "email", "role"]);
@@ -11,6 +12,7 @@ export const register = catchAsync(async (req, res) => {
 });
 
 export const authenticate = catchAsync(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const parsed = req.validatedBody;
     const { token, employee } = await loginEmployee(parsed);
     const safeEmployee = pick(employee, ["_id", "name", "email", "role"]);
